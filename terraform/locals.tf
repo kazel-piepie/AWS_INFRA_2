@@ -78,9 +78,9 @@ locals {
   # lives on this separate EBS volume so the database survives main_db instance
   # replacement (user_data_replace_on_change recreates the instance).
   main_db_data_volume_size = {
-    develop = 100
+    develop = 1024
     staging = 100
-    prod    = 500
+    prod    = 1024
   }
 
   # ElastiCache Redis node type per environment.
@@ -133,4 +133,11 @@ locals {
 
   frontend_ecs_app_domain  = var.env == "prod" ? "www1.rorr.club" : "ai-tmp-dev-app.rorr.club"
   frontend_ecs_app_aliases = var.env == "prod" ? ["www1.rorr.club", "ai-newprod-app.rorr.club", "rorr.club", "www.rorr.club", "ai-prod-app.rorr.club"] : ["ai-tmp-dev-app.rorr.club", "ai-dev-app.rorr.club"]
+
+  # rorr-dc-historical uses "dev" where AWS_INFRA_2 uses "develop".
+  historical_env = {
+    develop = "dev"
+    staging = "staging"
+    prod    = "prod"
+  }
 }
