@@ -213,6 +213,29 @@ resource "null_resource" "woody_secret" {
 }
 
 # ---------------------------------------------------------------------------
+# Bedrock access for woody: invoke foundation models (matches erin).
+# ---------------------------------------------------------------------------
+data "aws_iam_policy_document" "woody_bedrock" {
+  statement {
+    sid    = "BedrockInvoke"
+    effect = "Allow"
+    actions = [
+      "bedrock:InvokeModel",
+      "bedrock:InvokeModelWithResponseStream",
+      "bedrock:ListFoundationModels",
+      "bedrock:GetFoundationModel",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_user_policy" "woody_bedrock" {
+  name   = "${local.name_prefix}-woody-bedrock"
+  user   = aws_iam_user.woody.name
+  policy = data.aws_iam_policy_document.woody_bedrock.json
+}
+
+# ---------------------------------------------------------------------------
 # Outputs.
 # ---------------------------------------------------------------------------
 output "woody_user_name" {
