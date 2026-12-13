@@ -135,7 +135,10 @@ data "aws_iam_policy_document" "lol_deploy" {
       "ecr:UploadLayerPart",
       "ecr:CompleteLayerUpload",
     ]
-    resources = [aws_ecr_repository.lol_backend.arn]
+    resources = [
+      aws_ecr_repository.lol_backend.arn,
+      aws_ecr_repository.lwrc_compute.arn,
+    ]
   }
 }
 
