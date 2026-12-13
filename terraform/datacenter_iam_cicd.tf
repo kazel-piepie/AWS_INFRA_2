@@ -52,6 +52,7 @@ locals {
   datacenter_cicd_ecr_repo_arns = [
     aws_ecr_repository.backend.arn,
     aws_ecr_repository.lol_backend.arn,
+    aws_ecr_repository.lwrc_compute.arn,
   ]
 
   # Execution role + every per-module task role, for the iam:PassRole grant.
