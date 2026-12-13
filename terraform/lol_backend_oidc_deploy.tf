@@ -71,6 +71,7 @@ locals {
   lol_passrole_arns = concat(
     [aws_iam_role.rorr_lol_execution_role.arn],
     [for r in local.rorr_lol_task_roles : r.arn],
+    [aws_iam_role.rorr_lol_lwrc_task_role.arn],
   )
 }
 
@@ -134,7 +135,10 @@ data "aws_iam_policy_document" "lol_deploy" {
       "ecr:UploadLayerPart",
       "ecr:CompleteLayerUpload",
     ]
-    resources = [aws_ecr_repository.lol_backend.arn]
+    resources = [
+      aws_ecr_repository.lol_backend.arn,
+      aws_ecr_repository.lwrc_compute.arn,
+    ]
   }
 }
 
