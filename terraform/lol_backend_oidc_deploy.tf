@@ -71,6 +71,7 @@ locals {
   lol_passrole_arns = concat(
     [aws_iam_role.rorr_lol_execution_role.arn],
     [for r in local.rorr_lol_task_roles : r.arn],
+    [aws_iam_role.rorr_lol_lwrc_task_role.arn],
   )
 }
 
