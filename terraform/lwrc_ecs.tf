@@ -47,7 +47,7 @@ resource "aws_ecs_task_definition" "lwrc_cli" {
       command   = ["node", "dist/apps/rorr-lol-lwrc/apps/rorr-lol-lwrc/src/cli.js"]
 
       environment = [
-        { name = "APP_ENV",    value = var.env },
+        { name = "APP_ENV", value = var.env },
         { name = "AWS_REGION", value = var.region },
       ]
 
