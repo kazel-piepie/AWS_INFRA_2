@@ -71,15 +71,16 @@ resource "aws_ecs_task_definition" "lwrc_cli" {
     Component = "lwrc"
   }
 }
+
 # ---------------------------------------------------------------------------
 # Phase B — compute task definition (rorr-lol-lwrc-compute)
 #
 # RunTask only — no ECS service. --once flag runs one batch and exits.
 # CPU 2 vCPU / 6 GB: covers intl full-pool training (measured peak 1.1 GB,
 # 6 GB gives comfortable headroom).
-# DB credentials via RORR_DATABASE_SECRET_JSON: full secret ARN in valueFrom
-# so the app reads the JSON and builds its own connection string (no #key).
-# Same task role as CLI (rorr-lol-lwrc-task-role).
+# No secrets injected: the compute image reads rorr/{env}/database at runtime
+# via the task role (rorr-lol-lwrc-task-role has rorr/{env}/* GetSecretValue).
+# Same pattern as NestJS libs/config config loader.
 # ---------------------------------------------------------------------------
 resource "aws_ecs_task_definition" "lwrc_compute" {
   family                   = "rorr-lol-lwrc-compute"
@@ -102,10 +103,6 @@ resource "aws_ecs_task_definition" "lwrc_compute" {
         { name = "AWS_REGION", value = var.region },
       ]
 
-      secrets = [
-        { name = "RORR_DATABASE_SECRET_JSON", valueFrom = data.aws_secretsmanager_secret.rorr_lol_database.arn },
-      ]
-
       logConfiguration = {
         logDriver = "awslogs"
         options = {
@@ -122,4 +119,3 @@ resource "aws_ecs_task_definition" "lwrc_compute" {
     Component = "lwrc"
   }
 }
-
