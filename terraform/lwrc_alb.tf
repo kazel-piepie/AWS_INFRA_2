@@ -111,12 +111,33 @@ resource "aws_lb_listener" "lwrc_admin_https" {
   certificate_arn   = data.aws_acm_certificate.rorr_club.arn
 
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.lwrc_admin.arn
+    type = "fixed-response"
+    fixed_response {
+      content_type = "text/plain"
+      status_code  = "404"
+    }
   }
 
   tags = {
     Name = "${local.name_prefix}-lwrc-admin-https"
+  }
+}
+
+
+# Allow only admin API paths; everything else returns 404 from the default action.
+resource "aws_lb_listener_rule" "lwrc_admin_api" {
+  listener_arn = aws_lb_listener.lwrc_admin_https.arn
+  priority     = 100
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.lwrc_admin.arn
+  }
+
+  condition {
+    path_pattern {
+      values = ["/v1/admin/lwrc/*"]
+    }
   }
 }
 
