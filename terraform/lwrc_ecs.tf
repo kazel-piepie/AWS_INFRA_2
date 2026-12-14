@@ -225,7 +225,7 @@ resource "aws_ecs_service" "lwrc" {
 
   network_configuration {
     subnets          = aws_subnet.private[*].id
-    security_groups  = [aws_security_group.lwrc_ecs.id]
+    security_groups  = [aws_security_group.lwrc_ecs.id, aws_security_group.backend_ecs.id]
     assign_public_ip = false
   }
 
