@@ -32,7 +32,7 @@ locals {
       for name in local.lol_modules :
       "arn:aws:ecs:${local.region_id}:${local.account_id}:service/${local.lol_cluster_name}/${name}"
     ],
-    [aws_ecs_service.object_simulator.id],
+    [aws_ecs_service.object_simulator.id, aws_ecs_service.lwrc.id],
   )
 
   # Task definition ARNs (any revision) for the services above. RunTask is
@@ -59,6 +59,7 @@ locals {
   datacenter_cicd_passable_role_arns = concat(
     [aws_iam_role.rorr_lol_execution_role.arn],
     [for r in local.rorr_lol_task_roles : r.arn],
+    [aws_iam_role.rorr_lol_lwrc_task_role.arn],
   )
 }
 
