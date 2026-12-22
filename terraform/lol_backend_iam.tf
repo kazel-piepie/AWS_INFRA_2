@@ -806,3 +806,28 @@ resource "aws_iam_role_policy" "rorr_lol_win_prob_task_policy" {
   role   = aws_iam_role.rorr_lol_win_prob_task_role.id
   policy = data.aws_iam_policy_document.rorr_lol_win_prob.json
 }
+# ---------------------------------------------------------------------------
+# meta-collector — External Historical DB access
+#
+# The rorr-dc-historical project owns the SG and IAM policy; both are
+# referenced via data sources so changes on that side are picked up without
+# an AWS_INFRA_2 update. The SG is attached to the meta-collector ECS service
+# (see lol_backend_ecs.tf); the policy lets the task role read the read-only
+# secret at runtime (SDK call, not ECS secrets injection).
+# ---------------------------------------------------------------------------
+
+data "aws_security_group" "historical_datacenter_link" {
+  filter {
+    name   = "tag:Name"
+    values = ["rorr-dc-historical-${local.historical_env[var.env]}-datacenter-link-sg"]
+  }
+}
+
+data "aws_iam_policy" "historical_db_readonly" {
+  name = "rorr-dc-historical-${local.historical_env[var.env]}-db-readonly-secret-read"
+}
+
+resource "aws_iam_role_policy_attachment" "meta_collector_historical_db_readonly" {
+  role       = aws_iam_role.rorr_lol_meta_collector_task_role.name
+  policy_arn = data.aws_iam_policy.historical_db_readonly.arn
+}
