@@ -73,6 +73,14 @@ resource "aws_security_group" "frontend_ecs_alb" {
     prefix_list_ids = [data.aws_ec2_managed_prefix_list.cloudfront.id]
   }
 
+  ingress {
+    description = "Admin web HTTPS from allowed CIDRs"
+    from_port   = 8443
+    to_port     = 8443
+    protocol    = "tcp"
+    cidr_blocks = var.admin_web_allowed_cidrs
+  }
+
   egress {
     description = "All outbound"
     from_port   = 0
