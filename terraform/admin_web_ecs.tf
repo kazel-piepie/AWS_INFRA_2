@@ -306,7 +306,7 @@ resource "aws_ecs_service" "admin_web" {
 
 # ---------------------------------------------------------------------------
 # Persist the admin_web group into ai/rorr-infra/${env} after apply.
-# Read-modify-write merge (jq) so other keys in the secret are preserved.
+# Read-modify-write merge (python3) so other keys in the secret are preserved.
 # ---------------------------------------------------------------------------
 resource "null_resource" "admin_web_secret" {
   triggers = {
@@ -322,38 +322,31 @@ resource "null_resource" "admin_web_secret" {
     command     = <<-EOT
       set -euo pipefail
 
-      GROUP=$(jq -n \
-        --arg alb_dns   "${aws_lb.frontend_ecs.dns_name}" \
-        --arg alb_port  "8443" \
-        --arg cluster   "${aws_ecs_cluster.frontend_ecs.name}" \
-        --arg service   "${aws_ecs_service.admin_web.name}" \
-        --arg ecr       "${aws_ecr_repository.admin_web.repository_url}" \
-        --arg iamuser   "${aws_iam_user.admin_web_cicd.name}" \
-        --arg keysecret "${aws_secretsmanager_secret.admin_web_cicd_key.name}" \
-        '{
-          "admin_web": {
-            alb: {
-              dns:  $alb_dns,
-              port: $alb_port
-            },
-            ecs: {
-              cluster_name:   $cluster,
-              service_name:   $service,
-              ecr_repository: $ecr
-            },
-            cicd: {
-              iam_user:    $iamuser,
-              secret_name: $keysecret
-            }
-          }
-        }')
-
       CURRENT=$(aws secretsmanager get-secret-value \
         --secret-id "${data.aws_secretsmanager_secret.rorr_infra.id}" \
         --region "${var.region}" \
         --query SecretString --output text --no-cli-pager)
 
-      UPDATED=$(echo "$CURRENT" | jq --argjson group "$GROUP" '. * $group')
+      UPDATED=$(python3 -c "
+import sys, json
+d = json.loads('''$CURRENT''')
+d['admin_web'] = {
+  'alb': {
+    'dns':  '${aws_lb.frontend_ecs.dns_name}',
+    'port': '8443'
+  },
+  'ecs': {
+    'cluster_name':   '${aws_ecs_cluster.frontend_ecs.name}',
+    'service_name':   '${aws_ecs_service.admin_web.name}',
+    'ecr_repository': '${aws_ecr_repository.admin_web.repository_url}'
+  },
+  'cicd': {
+    'iam_user':    '${aws_iam_user.admin_web_cicd.name}',
+    'secret_name': '${aws_secretsmanager_secret.admin_web_cicd_key.name}'
+  }
+}
+print(json.dumps(d))
+")
 
       aws secretsmanager put-secret-value \
         --secret-id "${data.aws_secretsmanager_secret.rorr_infra.id}" \
