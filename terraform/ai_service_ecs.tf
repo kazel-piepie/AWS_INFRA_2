@@ -23,6 +23,14 @@ resource "aws_security_group" "ai_ecs" {
     security_groups = [aws_security_group.backend_ecs.id]
   }
 
+  ingress {
+    description     = "Public access from frontend ECS ALB on port 3999"
+    from_port       = 3999
+    to_port         = 3999
+    protocol        = "tcp"
+    security_groups = [aws_security_group.frontend_ecs_alb.id]
+  }
+
   egress {
     description = "All outbound"
     from_port   = 0
@@ -228,12 +236,17 @@ resource "aws_ecs_task_definition" "ai" {
       essential = true
 
       # Named port mapping is required for the Service Connect port_name binding.
+      # Port 3999 is the public entry point exposed via the frontend ECS ALB.
       portMappings = [
         {
           name          = "ai"
           containerPort = var.ai_container_port
           protocol      = "tcp"
           appProtocol   = "http"
+        },
+        {
+          containerPort = 3999
+          protocol      = "tcp"
         }
       ]
 
@@ -322,9 +335,17 @@ resource "aws_ecs_service" "ai" {
     }
   }
 
+  load_balancer {
+    target_group_arn = aws_lb_target_group.ai_service_public.arn
+    container_name   = "ai"
+    container_port   = 3999
+  }
+
   lifecycle {
     ignore_changes = [task_definition, desired_count]
   }
+
+  depends_on = [aws_lb_listener.ai_service_public_https]
 
   tags = {
     Name      = "${local.name_prefix}-ai-service"
