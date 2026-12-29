@@ -165,3 +165,39 @@ variable "frontend_ecs_health_check_path" {
   type        = string
   default     = "/"
 }
+
+variable "admin_web_container_port" {
+  description = "Port the admin web ECS container listens on"
+  type        = number
+  default     = 3000
+}
+
+variable "admin_web_cpu" {
+  description = "Fargate task CPU units for admin web (256 = 0.25 vCPU)"
+  type        = number
+  default     = 256
+}
+
+variable "admin_web_memory" {
+  description = "Fargate task memory (MiB) for admin web"
+  type        = number
+  default     = 512
+}
+
+variable "admin_web_desired_count" {
+  description = "Number of admin web ECS Fargate tasks to run"
+  type        = number
+  default     = 1
+}
+
+variable "admin_web_health_check_path" {
+  description = "ALB target group health check path for admin web"
+  type        = string
+  default     = "/"
+}
+
+variable "admin_web_allowed_cidrs" {
+  description = "CIDR blocks allowed to access admin web via ALB port 8443"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}
