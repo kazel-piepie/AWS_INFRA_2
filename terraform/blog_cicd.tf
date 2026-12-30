@@ -38,6 +38,13 @@ data "aws_iam_policy_document" "blog_cicd" {
   }
 
   statement {
+    sid       = "BlogS3List"
+    effect    = "Allow"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.blog_content.arn]
+  }
+
+  statement {
     sid       = "BlogCloudFrontInvalidate"
     effect    = "Allow"
     actions   = ["cloudfront:CreateInvalidation"]
