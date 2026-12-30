@@ -296,6 +296,21 @@ resource "aws_iam_role_policy" "frontend_ecs_exec_ssm" {
   policy = data.aws_iam_policy_document.frontend_ecs_exec_ssm.json
 }
 
+data "aws_iam_policy_document" "frontend_ecs_s3_blog" {
+  statement {
+    sid       = "ReadBlogContent"
+    effect    = "Allow"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.blog_content.arn}/content/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "frontend_ecs_s3_blog" {
+  name   = "${local.name_prefix}-frontend-ecs-s3-blog"
+  role   = aws_iam_role.frontend_ecs_task.id
+  policy = data.aws_iam_policy_document.frontend_ecs_s3_blog.json
+}
+
 # ---------------------------------------------------------------------------
 # Task definition.
 # ---------------------------------------------------------------------------
@@ -323,7 +338,9 @@ resource "aws_ecs_task_definition" "frontend_ecs" {
 
       environment = [
         { name = "ENV", value = var.env },
-        { name = "AWS_REGION", value = var.region }
+        { name = "AWS_REGION", value = var.region },
+        { name = "BLOG_BUCKET", value = "${local.name_prefix}-blog-content" },
+        { name = "BLOG_ASSET_ORIGIN", value = "https://${aws_cloudfront_distribution.blog_cdn.domain_name}" }
       ]
 
       logConfiguration = {

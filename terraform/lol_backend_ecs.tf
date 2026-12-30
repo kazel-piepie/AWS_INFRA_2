@@ -121,12 +121,12 @@ resource "aws_ecs_service" "lol" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets          = aws_subnet.private[*].id
-    security_groups  = concat(
+    subnets = aws_subnet.private[*].id
+    security_groups = concat(
       [aws_security_group.backend_ecs.id],
       each.key == "rorr-lol-meta-collector"
-        ? [data.aws_security_group.historical_datacenter_link.id]
-        : []
+      ? [data.aws_security_group.historical_datacenter_link.id]
+      : []
     )
     assign_public_ip = false
   }
